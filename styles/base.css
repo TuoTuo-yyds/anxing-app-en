@@ -7,11 +7,12 @@
   --safe:20px; --tabh:76px;
   /* 真机系统状态栏 / 刘海 / 挖孔屏安全区（iOS + Android PWA 全屏）。
      不画假状态栏，只把内容让开；constant() 兼容 iOS 11.0–11.2，
-     env(...,0px) 保证不支持 env 的旧 WebView 也有值，不会让 calc 整条失效。 */
-  --sat:0px; --sab:0px; --sal:0px; --sar:0px;
+     max(24px, env(...,0px)) 保证桌面预览 / Android 普通标签页也有 24px 基础安全距离，
+     iOS 刘海 / 灵动岛 / Android 沉浸式状态栏则取系统值（不小于 24px）。 */
+  --sat:24px; --sab:0px; --sal:0px; --sar:0px;
   --sat:constant(safe-area-inset-top,0px); --sab:constant(safe-area-inset-bottom,0px);
   --sal:constant(safe-area-inset-left,0px); --sar:constant(safe-area-inset-right,0px);
-  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sat:max(24px, env(safe-area-inset-top,0px)); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

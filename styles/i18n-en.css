@@ -57,3 +57,12 @@
 .login-code-row{min-width:0}
 .login-code-row .login-input{flex:1 1 0;min-width:0}
 .code-btn{flex:none;white-space:normal;line-height:1.3}
+
+/* 9. Unified top safe distance — every screen starts at the same baseline:
+   var(--sat) (24px base / 44–59px iOS notch / Android status bar) + 18px.
+   Covers iOS (constant()+env()), Android PWA immersive mode, desktop preview
+   and ?safearea=1 simulation. All absolute-positioned map layers already use
+   var(--sat), so they shift together and keep their relative spacing. */
+.page-head,.page-head.flat{padding-top:18px;padding-bottom:12px}
+.home-search{top:calc(18px + var(--sat))}
+.sos-cancel-x{top:calc(18px + var(--sat))}
