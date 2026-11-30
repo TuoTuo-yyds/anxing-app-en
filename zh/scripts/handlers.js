@@ -1481,8 +1481,13 @@ XA.bindPageEvents = function () {
   document.addEventListener('click', function (e) {
     var lang = e.target.closest('[data-lang]');
     if (lang) {
-      XA.setLanguage(lang.dataset.lang);
       XA.closeModal();
+      if (lang.dataset.lang === 'en' && window.self !== window.top) {
+        /* 英文版内嵌的中文模式：点 English 直接切回外层英文版 */
+        try { window.parent.postMessage({ type: 'xa-switch-en' }, '*'); } catch (err) {}
+        return;
+      }
+      XA.setLanguage(lang.dataset.lang);
       XA.toast(XA.lang === 'en' ? 'Language set to English' : '已切换为简体中文');
       return;
     }
