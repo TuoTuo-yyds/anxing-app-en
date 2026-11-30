@@ -50,3 +50,10 @@
 
 /* 7. Learnability — tab labels keep natural width */
 .tab{letter-spacing:0;white-space:nowrap}
+
+/* 8. Fault tolerance — login form: flex items must shrink below intrinsic width,
+   otherwise the code row (input + button) pushes inputs outside the 390px frame */
+.login-form{min-width:0;width:100%}
+.login-code-row{min-width:0}
+.login-code-row .login-input{flex:1 1 0;min-width:0}
+.code-btn{flex:none;white-space:normal;line-height:1.3}
