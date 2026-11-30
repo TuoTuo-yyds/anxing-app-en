@@ -825,6 +825,7 @@ XA.actions = {
   },
   language: function () {
     XA.openSheet('<h3 data-i18n="language">Language</h3><div class="sheet-sub" data-i18n="languageSub">Choose the app display language</div>' +
+      '<button class="option-row" data-lang="zh">' + ic('palette') + '<span><b>简体中文</b><small>与中文版界面完全一致</small></span></button>' +
       '<button class="option-row" data-lang="en">' + ic('glasses') + '<span><b data-i18n="languageEnglish">English</b><small>English interface</small></span></button>');
   },
   search: function () {
@@ -1480,6 +1481,7 @@ XA.bindPageEvents = function () {
   document.addEventListener('click', function (e) {
     var lang = e.target.closest('[data-lang]');
     if (lang) {
+      if (lang.dataset.lang === 'zh') { XA.closeModal(); XA.switchToChinese(); return; }
       XA.setLanguage(lang.dataset.lang);
       XA.closeModal();
       XA.toast(XA.lang === 'en' ? 'Language set to English' : 'Switched to Simplified Chinese');

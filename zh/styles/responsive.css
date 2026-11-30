@@ -1,0 +1,51 @@
+.screen{padding-top:var(--sat)}
+.tabbar{height:calc(var(--tabh) + var(--sab));padding-bottom:var(--sab)}
+.scroll-screen{padding-bottom:calc(var(--tabh) + var(--sab) + 16px)}
+
+@media (max-width:900px){
+  html,body{height:100%;overflow:hidden}
+  body{background:#05070d}
+  .stage{display:block;width:100%;height:100dvh;min-height:100dvh;padding:0;background:#05070d}
+  .stage-copy{display:none}
+  .phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  .phone::before{top:calc(9px + var(--sat))}
+  .status-bar{display:none}
+  .home-map{inset:0 0 0}
+  .home-top{top:calc(8px + var(--sat))}
+  .search-box{top:calc(60px + var(--sat))}
+  .score-card{top:calc(122px + var(--sat))}
+  .dest-chip{top:calc(126px + var(--sat))}
+  .layer-btn{top:calc(244px + var(--sat))}
+  .bulb-btn{top:calc(294px + var(--sat))}
+  .event-card{top:calc(346px + var(--sat))}
+  .home-sheet{top:calc(418px + var(--sat));padding-bottom:calc(var(--tabh) - 16px + var(--sab))}
+  .route-footer{bottom:calc(var(--tabh) + var(--sab) + 12px)}
+  .ar-footer{bottom:calc(16px + var(--sab))}
+  .toast{bottom:calc(100px + var(--sab))}
+  .modal-layer .sheet{border-radius:28px 28px 0 0;padding-bottom:calc(26px + var(--sab))}
+}
+@media (max-width:360px){
+  :root{--safe:14px}
+  .brand-text b{font-size:14px}
+  .guard-text{display:none}
+  .home-sheet .dest-main b{font-size:13px}
+  .shortcuts button{font-size:10px;padding:0 5px}
+  .shortcuts small{display:none}
+  .score-card{width:222px}
+  .dest-chip{max-width:120px}
+  .route-card{gap:7px;padding:9px}
+  .score-ring.sm{width:46px;height:46px}
+  .score-ring.sm>span{font-size:15px}
+  .story-actions{gap:6px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  body::after{content:"请竖屏使用安星，获得完整守护体验";position:fixed;inset:0;z-index:999;background:#05070d;color:var(--mint);font-size:14px;letter-spacing:.08em;display:flex;align-items:center;justify-content:center}
+}
+@media (min-width:901px) and (max-height:930px){
+  .stage{padding:20px 24px;min-height:100vh}
+  .phone{transform:scale(.88);transform-origin:center center}
+  .stage-copy h1{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
