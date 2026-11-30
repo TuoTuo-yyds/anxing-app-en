@@ -1,6 +1,6 @@
-/* 安星 · 首页地图：POI 联想推荐 / 真实地图数据源 / 实时定位 / 路线入口 */
+/* AnXing · 首页地图：POI 联想推荐 / 真实地图数据源 / Live location / Route入口 */
 (function () {
-  /* 演示固定起点：湖北美术学院藏龙岛校区（OSM 实测陆地坐标，不再落在汤逊湖水域） */
+  /* 演示固定起点：HIFA Canglong Island campus（OSM 实测陆地坐标，不再落在汤逊湖水域） */
   var DEFAULT = { lat: 30.3942219, lng: 114.413263 };
   var PHOTON = 'https://photon.komoot.io/api/';
   var NOMINATIM = 'https://nominatim.openstreetmap.org/search';
@@ -8,10 +8,10 @@
   var map = null, markers = [];
   var state = XA.searchState || { query: '', results: [], open: false };
   XA.searchState = state;
-  var CATEGORY = { '酒店': 'hotel', '宾馆': 'hotel', '住宿': 'hotel', '便利店': 'convenience store', '超市': 'supermarket', '商店': 'shop', '公厕': 'toilets', '厕所': 'toilets', '洗手间': 'toilets', '餐厅': 'restaurant', '饭店': 'restaurant', '美食': 'restaurant', '咖啡': 'cafe', '药店': 'pharmacy', '医院': 'hospital', '地铁': 'subway', '公交': 'bus stop', '停车': 'parking', '银行': 'bank' };
-  var BRAND = { '汉庭': 'Hanting', '如家': 'Home Inn', '全季': 'Ji Hotel', '锦江之星': 'Jinjiang Inn', '全家': 'FamilyMart', '罗森': 'Lawson', '星巴克': 'Starbucks', '肯德基': 'KFC', '麦当劳': "McDonald's" };
+  var CATEGORY = { 'Hotels': 'hotel', 'Lodging': 'hotel', 'Stay': 'hotel', 'Convenience stores': 'convenience store', 'Supermarkets': 'supermarket', 'Shops': 'shop', 'Public toilets': 'toilets', 'Restrooms': 'toilets', 'WC': 'toilets', 'Restaurants': 'restaurant', 'Diners': 'restaurant', 'Food': 'restaurant', 'Cafes': 'cafe', 'Pharmacies': 'pharmacy', 'Hospitals': 'hospital', 'Metro': 'subway', 'Transit': 'bus stop', 'Parking': 'parking', 'Banks': 'bank' };
+  var BRAND = { 'Hanting Hotel': 'Hanting', 'Home Inn': 'Home Inn', 'JI Hotel': 'Ji Hotel', 'Jinjiang Inn': 'Jinjiang Inn', 'FamilyMart': 'FamilyMart', 'Lawson': 'Lawson', 'Starbucks': 'Starbucks', 'KFC': 'KFC', 'McDonald\'s': 'McDonald\'s' };
 
-  /* 全部地点均来自真实地图服务（高德官方 API / 百度公开检索 / OSM），
+  /* 全部Place均来自真实地图服务（高德官方 API / 百度公开检索 / OSM），
      不再内置任何编造的演示 POI。服务不可用时明确报错，绝不冒充真实结果。 */
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function outOfChina(lat, lng) { return lng < 73.66 || lng > 135.05 || lat < 3.86 || lat > 53.55; }
@@ -47,16 +47,16 @@
   }
 
   /* ---------- 合并后的搜索下拉 ----------
-     输入即检索全国真实地点，搜索框下方直接列出「名称 + 地址 + 距离」的结果；
-     点任一条直接打开地点详情，不再经过中间的「附近地点」面板。
-     这是「搜索栏内容」与「附近地点列表」合并后的唯一结果入口。 */
+     输入即检索全国Real places，搜索框下方直接列出「名称 + 地址 + 距离」的结果；
+     点任一saved直接打开Place详情，不再经过中间的「附近Place」面板。
+     这是「搜索栏内容」与「附近Place列表」合并后的唯一结果入口。 */
   var suggestSeq = 0, suggestTimer = null;
   function renderSuggest(q) {
     var box = XA.$('#poiSuggest'); if (!box) return;
     q = String(q || '').trim();
     if (!q) { hideSuggest(); return; }
     var seq = ++suggestSeq;
-    box.innerHTML = '<div class="poi-group">正在全国真实地图中查找「' + esc(q) + '」…</div>';
+    box.innerHTML = '<div class="poi-group">Searching the real China-wide map for "' + esc(q) + '」…</div>';
     box.classList.add('open');
     clearTimeout(suggestTimer);
     suggestTimer = setTimeout(function () {
@@ -65,21 +65,21 @@
         var list = clean((res.real || []).concat(res.demo || []), 12);
         state.query = q;
         state.results = list;
-        state.open = false;                       // 明确不打开「附近地点」面板
+        state.open = false;                       // 明确不打开「附近Place」面板
         var panel = XA.$('#poiResults'); if (panel) panel.classList.remove('open');
         if (!list.length) {
-          box.innerHTML = '<div class="poi-group">没有找到「' + esc(q) + '」</div>' +
-            '<div class="poi-suggest-empty">换个更完整的名称试试，例如「藏龙东街地铁站」「广州塔」。</div>';
+          box.innerHTML = '<div class="poi-group">No results for "' + esc(q) + '」</div>' +
+            '<div class="poi-suggest-empty">Try a fuller name, e.g. "Canglong East St. Metro" or "Canton Tower".</div>';
           return;
         }
         var approx = list.some(function (p) { return p.approx; });
         box.innerHTML = '<div class="poi-group">' +
-            (approx ? '真实地点 · 演示精度坐标' : '真实地图地点 · 精确坐标') +
-            ' · ' + list.length + ' 个 · 点开即看详情</div>' +
+            (approx ? 'Real place · demo-level coordinates' : 'Real map place · exact coordinates') +
+            ' · ' + list.length + '  spots · tap for details</div>' +
           list.map(function (p, i) {
             return '<button class="poi-sug-item" data-action="poi-direct" data-poi="' + i + '">' +
               ic('pin') + '<span><b>' + esc(p.name) + '</b><small>' +
-              esc(p.address || '真实地图收录地点') + '</small></span>' +
+              esc(p.address || 'Places from the real map') + '</small></span>' +
               '<em>' + fmt(p.dist) + '</em></button>';
           }).join('');
         box.classList.add('open');
@@ -87,8 +87,8 @@
         if (map && markers.length) map.fitBounds(L.featureGroup(markers).getBounds().pad(.35), { maxZoom: 16 });
       }).catch(function () {
         if (seq !== suggestSeq) return;
-        box.innerHTML = '<div class="poi-group">地点服务暂时不可用</div>' +
-          '<div class="poi-suggest-empty">请检查网络后重试。</div>';
+        box.innerHTML = '<div class="poi-group">Place service unavailable</div>' +
+          '<div class="poi-suggest-empty">Check your network and retry.</div>';
       });
     }, 260);
   }
@@ -107,10 +107,10 @@
     var dLat = radius / 111320, dLng = radius / (111320 * Math.cos(gps.lat * Math.PI / 180));
     var bbox = [gps.lng - dLng, gps.lat - dLat, gps.lng + dLng, gps.lat + dLat].join(',');
     var url = PHOTON + '?q=' + encodeURIComponent(term) + '&limit=40&bbox=' + bbox + '&lat=' + gps.lat + '&lon=' + gps.lng;
-    return timedFetch(url, 8000).then(function (r) { if (!r.ok) throw new Error('搜索服务暂不可用'); return r.json(); }).then(function (d) {
+    return timedFetch(url, 8000).then(function (r) { if (!r.ok) throw new Error('Search service unavailable'); return r.json(); }).then(function (d) {
       return (d.features || []).map(function (f) {
         var p = f.properties || {}, c = f.geometry.coordinates;
-        return { name: p.name || p.street || '未命名地点', lat: c[1], lng: c[0], address: [p.district, p.street, p.housenumber].filter(Boolean).join('') || [p.city, p.state].filter(Boolean).join(' · '), category: p.osm_value || '地点', dist: distanceM(gps.lat, gps.lng, c[1], c[0]), demo: false };
+        return { name: p.name || p.street || 'Unnamed place', lat: c[1], lng: c[0], address: [p.district, p.street, p.housenumber].filter(Boolean).join('') || [p.city, p.state].filter(Boolean).join(' · '), category: p.osm_value || 'Place', dist: distanceM(gps.lat, gps.lng, c[1], c[0]), demo: false };
       }).filter(function (p) { return p.dist <= radius; }).sort(function (a, b) { return a.dist - b.dist; });
     });
   }
@@ -129,16 +129,16 @@
     return timedFetch(url, 8000).then(function (res) { if (!res.ok) throw new Error('no'); return res.json(); }).then(function (d) {
       return (d || []).map(function (f) {
         var lat = parseFloat(f.lat), lng = parseFloat(f.lon), a = f.address || {};
-        return { name: f.name || (f.display_name || '').split(',')[0], lat: lat, lng: lng, address: [a.road, a.suburb, a.city].filter(Boolean).join(' · '), category: f.type || '地点', dist: distanceM(gps.lat, gps.lng, lat, lng), demo: false };
+        return { name: f.name || (f.display_name || '').split(',')[0], lat: lat, lng: lng, address: [a.road, a.suburb, a.city].filter(Boolean).join(' · '), category: f.type || 'Place', dist: distanceM(gps.lat, gps.lng, lat, lng), demo: false };
       }).filter(function (p) { return isFinite(p.lat) && isFinite(p.lng); }).sort(function (a, b) { return a.dist - b.dist; });
     }).catch(function () { return []; });
   }
-  /* ---------- 真实地点检索链 ----------
+  /* ---------- Real places检索链 ----------
      1) 已配置高德 Key：官方 Web 服务，全国 POI，米级精确坐标（GCJ02→WGS84）
-     2) 未配置 Key：百度网页版公开检索（JSONP），同样全国真实 POI，坐标为演示精度
-     3) 两条链路都失败：明确报错，不再用编造地点冒充真实结果
+     2) 未配置 Key：百度网页版公开检索（JSONP），同样全国真实 POI，坐标为Demo-level accuracy
+     3) 两saved链路都失败：明确报错，不再用编造Place冒充真实结果
      数据一律来自真实地图服务，用户搜到哪个地方就是哪个地方。 */
-  /* 清洗：过滤无名称/无坐标/重复项，保证列表里每一条都是可定位的真实地点 */
+  /* 清洗：过滤无名称/无坐标/重复项，保证列表里每一saved都是可定位的Real places */
   function clean(list, limit) {
     var seen = {};
     return (list || []).filter(function (p) {
@@ -173,18 +173,18 @@
     if (!panel || !list) return;
     panel.classList.add('open'); state.open = true;
     var total = state.results.length;
-    XA.$('#poiTitle').textContent = q + ' · ' + (total ? total + ' 个附近地点' : '搜索结果');
+    XA.$('#poiTitle').textContent = q + ' · ' + (total ? total + '  nearby places' : 'Search results');
     if (!total) {
-      list.innerHTML = '<div class="poi-empty">暂无附近地点，换个关键词试试。</div>';
+      list.innerHTML = '<div class="poi-empty">No nearby places — try another keyword.</div>';
       return;
     }
     function item(p, i) {
       return '<button class="poi-item" data-action="poi-detail" data-poi="' + i + '"><span class="poi-index">' + (i + 1) + '</span>' +
-        '<span><b>' + esc(p.name) + '</b><small>' + esc(p.address || '公开地图收录地点') + '</small></span><em>' + fmt(p.dist) + '</em></button>';
+        '<span><b>' + esc(p.name) + '</b><small>' + esc(p.address || 'Places from public maps') + '</small></span><em>' + fmt(p.dist) + '</em></button>';
     }
     var isApprox = state.results.some(function (p) { return p.approx; });
-    var label = isApprox ? '真实地点 · 演示精度坐标（配置地图 Key 后为米级）' : '真实地图地点 · 精确坐标';
-    list.innerHTML = '<div class="poi-group">' + label + ' · ' + state.results.length + ' 个</div>' +
+    var label = isApprox ? 'Real place · demo-level coordinates (meter-level after a map Key is set)' : 'Real map place · exact coordinates';
+    list.innerHTML = '<div class="poi-group">' + label + ' · ' + state.results.length + '  spots</div>' +
       state.results.map(function (p, i) { return item(p, i); }).join('');
   }
   function clearMarkers() {
@@ -200,35 +200,35 @@
       markers.push(m);
     });
   }
-  /* 点「搜索」或按回车：结果仍只出现在搜索框下方的下拉里，不再弹「附近地点」面板 */
+  /* 点「搜索」或按回车：结果仍只出现在搜索框下方的下拉里，不再弹「附近Place」面板 */
   function doSearch(q) {
     q = String(q || '').trim();
-    if (!q) { XA.toast('请先输入地点名称，再点搜索'); var i0 = XA.$('#homeSearchInput'); if (i0) i0.focus(); return; }
+    if (!q) { XA.toast('Type a place name, then search'); var i0 = XA.$('#homeSearchInput'); if (i0) i0.focus(); return; }
     var input = XA.$('#homeSearchInput'); if (input) input.value = q;
     renderSuggest(q);
   }
   function runSearch(q) { doSearch(q); }   // 兼容旧调用，统一走合并后的下拉
   function openDetail(i) {
     var p = state.results[i]; if (!p) return;
-    var src = p.approx ? '真实地点 · 演示精度坐标' : '真实地点 · 精确坐标';
-    XA.openSheet('<h3>' + esc(p.name) + '</h3><div class="sheet-sub">' + src + ' · 距你 ' + fmt(p.dist) + '</div>' +
+    var src = p.approx ? 'Real place · demo-level coordinates' : 'Real place · exact coordinates';
+    XA.openSheet('<h3>' + esc(p.name) + '</h3><div class="sheet-sub">' + src + ' · away  ' + fmt(p.dist) + '</div>' +
       /* 纯资料展示：无卡片、无边框、无点击态，与下方操作按钮明确区分 */
       '<dl class="poi-facts">' +
-        '<div class="poi-fact"><dt>地址</dt><dd>' + esc(p.address || '地图暂未提供详细地址') + '</dd></div>' +
-        '<div class="poi-fact"><dt>类别</dt><dd>' + esc(p.category || '地点') + '</dd></div>' +
-        '<div class="poi-fact"><dt>坐标</dt><dd class="poi-coord">' + p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) + '<span>WGS84</span></dd></div>' +
+        '<div class="poi-fact"><dt>Address</dt><dd>' + esc(p.address || 'No detailed address from the map yet') + '</dd></div>' +
+        '<div class="poi-fact"><dt>Category</dt><dd>' + esc(p.category || 'Place') + '</dd></div>' +
+        '<div class="poi-fact"><dt>Coordinates</dt><dd class="poi-coord">' + p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) + '<span>WGS84</span></dd></div>' +
       '</dl>' +
-      '<p class="poi-facts-note">选择路线后可查看夜间安全评分与照明信息</p>' +
-      '<button class="primary-btn" data-action="navigate-poi" data-poi="' + i + '">选择路线并导航</button>' +
-      '<button class="ghost-btn" data-action="locate-poi" data-poi="' + i + '">在地图中定位</button>');
+      '<p class="poi-facts-note">Pick a route to see its night safety score & lighting</p>' +
+      '<button class="primary-btn" data-action="navigate-poi" data-poi="' + i + '">Pick a route & navigate</button>' +
+      '<button class="ghost-btn" data-action="locate-poi" data-poi="' + i + '">Locate on map</button>');
   }
-  /* 定位按钮：申请位置权限；授权后回到真实位置，未授权时保持演示起点 */
+  /* 定位按钮：申请Location permission；授权后回到真实位置，未授权时保持演示起点 */
   function recenter() {
     if (XA.startLiveLocation) XA.startLiveLocation(false);
     var p = XA.position || DEFAULT;
     var c = gcj(p.real ? p.lat : DEFAULT.lat, p.real ? p.lng : DEFAULT.lng);
     if (map) map.setView(c, 16, { animate: true });
-    XA.toast(p.real ? '已回到你的实时位置' : '已回到演示起点 · 湖北美术学院藏龙岛校区');
+    XA.toast(p.real ? 'Back at your live position' : 'Back at demo origin · HIFA Canglong Island campus');
   }
   function closeSearch() {
     state.open = false; clearMarkers(); hideSuggest();
@@ -239,53 +239,53 @@
     setTimeout(function () { var i = XA.$('#homeSearchInput'); if (i) { i.focus(); renderSuggest(i.value); } }, 120);
   }
   /* ---------- 使用指南：按当前 3.0 真实交互重写五步 ----------
-     每条含：标题、说明（做什么）、原则（为什么这么设计）、示意图目标元素 gm、
+     每saved含：标题、说明（做什么）、原则（为什么这么设计）、示意图目标元素 gm、
      以及真实界面里的高亮 target。文案遵循八大原则，术语与实际界面完全一致。 */
   var GUIDE_STEPS = [
-    { title: '搜索真实地点',
-      tip: '顶部输入地铁站、店铺、小区或景点，搜索框下方直接列出真实地点与距离；点其中一条就直接看到该地点的地址、类别、坐标，并可立即选择路线导航。',
-      why: '易学性 · 效率：一步到位，不用在两层列表之间来回点。',
-      gm: 'search', label: '顶部搜索框', target: '.home-search', shape: 'pill' },
-    { title: '看清身边的守护信息',
-      tip: '「附近 12 人」是演示数据，用来展示同路段夜行者的呈现方式；右侧按钮切换风险点位，状态会明确写着「已隐藏 / 已显示」；定位按钮随时回到你的真实位置。',
-      why: '可见性 · 反馈：信息常驻可见，每次操作都有明确回应。',
-      gm: 'nearby', label: '附近同行者', target: '.nearby-chip', shape: 'pill' },
-    { title: '沿真实路线出发',
-      tip: '选好地点后比较安全分、路灯与监控，点「开始导航」；地图上会出现沿道路的引导线与橙色终点，缩放拖动都跟着走，右下角可一键回到完整路线。',
-      why: '一致性 · 用户控制：路线与终点始终跟着地图，随时可退出。',
-      gm: 'route', label: '开始导航', target: '.route-start[data-action="start-nav"]', shape: 'pill' },
-    { title: '夜路有声音陪着',
-      tip: '伴行页有音乐、听书与 AR 眼镜入口。不想被打扰时随时切回导航，声音不会挡住任何安全操作。',
-      why: '容错 · 美观：陪伴是可选的，不打断主任务。',
-      gm: 'tab-music', label: '伴行标签', target: '.tab[data-tab="entertainment"]', shape: 'round' },
-    { title: '按危险程度求救',
-      tip: '中央「求救」分两级：有点不安先「共享实时位置」（不报警、不打扰警方）；确认危险才进 SOS，确认后仍有可取消的倒计时。',
-      why: '容错 · 用户控制：不必小题大做，误触也来得及取消。',
-      gm: 'tab-help', label: '求救按钮', target: '.sos-tab', shape: 'round' }
+    { title: 'Search real places',
+      tip: 'Type a metro station, shop, neighborhood or attraction; real places and distances list right below. Tap one to see its address, category and coordinates, then pick a route.',
+      why: 'Learnability & efficiency: one step, no bouncing between two lists.',
+      gm: 'search', label: 'Top search bar', target: '.home-search', shape: 'pill' },
+    { title: 'See nearby guard info',
+      tip: '"12 nearby" is demo data showing how same-route night walkers appear; the right button toggles risk spots with a clear "shown / hidden" state; the locate button always returns to your real position.',
+      why: 'Visibility & feedback: info stays visible; every action gets a clear response.',
+      gm: 'nearby', label: 'Nearby walkers', target: '.nearby-chip', shape: 'pill' },
+    { title: 'Start along the real route',
+      tip: 'Compare safety score, lighting and CCTV, then tap "Start Navigation"; the map draws a road-following guide line with an orange pin — pan and zoom follow along, and one tap returns to the full route.',
+      why: 'Consistency & user control: route and destination always follow the map; exit anytime.',
+      gm: 'route', label: 'Start Navigation', target: '.route-start[data-action="start-nav"]', shape: 'pill' },
+    { title: 'Night roads with sound',
+      tip: 'Companion holds music, audiobooks and AR glasses. Switch back to Navigate anytime — audio never blocks safety controls.',
+      why: 'Fault tolerance & aesthetics: company is optional and never interrupts the task.',
+      gm: 'tab-music', label: 'Companion tab', target: '.tab[data-tab="entertainment"]', shape: 'round' },
+    { title: 'SOS by danger level',
+      tip: 'The center SOS has two levels: uneasy — "Share live location" (no alarm, no police); confirmed danger — SOS with a cancellable countdown.',
+      why: 'Fault tolerance & control: no drama — mistakes can still be cancelled.',
+      gm: 'tab-help', label: 'SOS button', target: '.sos-tab', shape: 'round' }
   ];
   /* 示意图：每个可指向元素带 data-gm，圆圈由 positionSpot() 实测坐标后精确套住 */
   function mockHtml(s) {
     return '<div class="guide-mock"><div class="gm-screen" id="gmScreen">' +
       '' +
-      '<span class="gm-search" data-gm="search">' + ic('search') + '输入地点或品牌<span class="gm-search-btn">搜索</span></span>' +
+      '<span class="gm-search" data-gm="search">' + ic('search') + 'Search places or brands<span class="gm-search-btn">Search</span></span>' +
       '<span class="gm-map">' +
-        '<span class="gm-nearby" data-gm="nearby"><i></i>附近 12 人</span>' +
+        '<span class="gm-nearby" data-gm="nearby"><i></i>12 nearby</span>' +
         '<span class="gm-float" data-gm="risk">' + ic('warning') + '</span>' +
         '<span class="gm-locate" data-gm="locate">' + ic('pin') + '</span>' +
         '<span class="gm-route-line"></span>' +
         '<span class="gm-me">' + ic('navigation') + '</span>' +
       '</span>' +
-      '<span class="gm-route" data-gm="route">推荐路线 A　【开始导航】</span>' +
+      '<span class="gm-route" data-gm="route">Route A · [Start Navigation]</span>' +
       '<span class="gm-tabs">' +
         '<i data-gm="tab-nav">' + ic('navigation') + '</i>' +
         '<i data-gm="tab-music">' + ic('music') + '</i>' +
-        '<i class="gm-help" data-gm="tab-help">求救</i>' +
+        '<i class="gm-help" data-gm="tab-help">SOS</i>' +
         '<i data-gm="tab-community">' + ic('users') + '</i>' +
         '<i data-gm="tab-profile">' + ic('user') + '</i>' +
       '</span>' +
       '<span class="gm-spot" id="gmSpot"></span>' +
       '<span class="gm-arrow" id="gmArrow">↓</span>' +
-      '</div><small>界面示意图 · 已圈出「' + esc(s.label) + '」</small></div>';
+      '</div><small>UI sketch · highlighted "' + esc(s.label) + '」</small></div>';
   }
   /* 关键修复：不再用百分比猜位置。渲染完成后实测目标元素相对示意图的
      真实矩形，按原尺寸外扩 padding 套框，保证圆圈完整、端正地包住目标。 */
@@ -311,13 +311,13 @@
   }
   function clearGuideHl() { XA.$$('.guide-hl').forEach(function (el) { el.classList.remove('guide-hl'); }); }
   function guide() {
-    /* 「我的 → 使用指南」是显式入口，任何时候都必须能打开，
-       不受"已看过/已关闭"状态影响；打开时收起底部提示栏避免重叠。 */
+    /* 「Profile → 使用指南」是显式入口，任何时候都必须能打开，
+       不受"已看过/Off"状态影响；打开时收起底部提示栏避免重叠。 */
     XA.guideShown = true;
     var hint = XA.$('#guideHint'); if (hint) hint.classList.add('is-hidden');
     var phone = XA.$('#phone'); if (!phone) return;
     var old = XA.$('#guideLayer'); if (old) old.remove();
-    phone.insertAdjacentHTML('beforeend', '<div class="guide-layer" id="guideLayer"><div class="guide-card"><span class="guide-step" id="guideStep">1 / ' + GUIDE_STEPS.length + '</span><div id="guideBody"></div><div class="guide-actions"><button data-action="skip-guide">跳过</button><button class="primary-btn" data-action="next-guide" id="guideNext">下一步</button></div></div></div>');
+    phone.insertAdjacentHTML('beforeend', '<div class="guide-layer" id="guideLayer"><div class="guide-card"><span class="guide-step" id="guideStep">1 / ' + GUIDE_STEPS.length + '</span><div id="guideBody"></div><div class="guide-actions"><button data-action="skip-guide">Skip</button><button class="primary-btn" data-action="next-guide" id="guideNext">Next</button></div></div></div>');
     XA.guideStep = 1; renderGuide();
   }
   function renderGuide() {
@@ -331,9 +331,9 @@
       body.innerHTML = '<h2>' + s.title + '</h2><p>' + s.tip + '</p>' +
         '<div class="guide-why">' + ic('shield') + '<span>' + s.why + '</span></div>' + mockHtml(s);
     }
-    if (next) next.textContent = XA.guideStep === GUIDE_STEPS.length ? '开始体验' : '下一步';
+    if (next) next.textContent = XA.guideStep === GUIDE_STEPS.length ? 'Start' : 'Next';
     /* innerHTML 后直接同步实测（读取 rect 会强制浏览器完成布局），
-       再用 rAF 兜底一次；不依赖动画帧，任何环境下都精确。 */
+       再用 rAF 兜底一uses；不依赖动画帧，任何环境下都精确。 */
     positionSpot(s);
     requestAnimationFrame(function () { positionSpot(s); });
     if (XA._guideResize) window.removeEventListener('resize', XA._guideResize);
@@ -344,14 +344,14 @@
     clearGuideHl();
     if (XA._guideResize) { window.removeEventListener('resize', XA._guideResize); XA._guideResize = null; }
     var l = XA.$('#guideLayer'); if (l) l.remove();
-    /* 看完 / 跳过教程后，底部引导提示栏本次收起，
-       并明确提示可随时从「我的 → 使用指南」重新打开；下次打开会重新出现。 */
+    /* 看完 / 跳过教程后，底部引导提示栏本uses收起，
+       并明确提示可随时从「Profile → 使用指南」重新打开；下uses打开会重新出现。 */
     if (XA.dismissGuideHint) XA.dismissGuideHint();
   }
 
-  /* 实时定位由 legacy.js 统一发布；poi-map 只订阅，避免多个 watcher 抢定位 */
+  /* Live location由 legacy.js 统一发布；poi-map 只订阅，避免多个 watcher 抢定位 */
   XA.onPositionChange = function (p) {
-    /* 实时坐标仅用于搜索中心 / SOS 位置共享，不移动武汉演示地图视角与标记 */
+    /* 实时坐标仅用于搜索中心 / SOS 位置共享，不移动Wuhan演示地图View与标记 */
     gps = { lat: p.lat, lng: p.lng, real: !!p.real, acc: p.acc || 0 };
   };
   function init() {
@@ -359,7 +359,7 @@
     map = el._xaMap || null;
     if (map) { XA.settings.follow = false; setTimeout(function () { map.invalidateSize(); }, 200); }
     if (XA.position && XA.position.real) XA.onPositionChange(XA.position);
-    /* 恢复页面状态只重画地图标记，绝不重新弹出「附近地点」面板 */
+    /* 恢复页面状态只重画地图标记，绝不重新弹出「附近Place」面板 */
     if (state.results.length) drawMarkers();
     var panel = XA.$('#poiResults'); if (panel) panel.classList.remove('open');
     /* 引导改由 legacy.js 在登录完成后给出非阻断提示，由用户主动打开，这里不再定时强弹 */
@@ -371,7 +371,7 @@
   XA.actions['search-category'] = function (el) { doSearch(el.dataset.category); };
   XA.actions['poi-suggest'] = function (el) { var i = XA.$('#homeSearchInput'); if (i) i.value = el.dataset.q; doSearch(el.dataset.q); };
   XA.actions['close-search'] = closeSearch;
-  /* 下拉里的地点：一步直达详情弹层（跳过中间的「附近地点」结果面板） */
+  /* 下拉里的Place：一步直达详情弹层（跳过中间的「附近Place」结果面板） */
   XA.actions['poi-direct'] = function (el) {
     var i = +el.dataset.poi;
     if (!state.results[i]) return;
@@ -379,27 +379,27 @@
     openDetail(i);
   };
   XA.actions['poi-detail'] = function (el) { openDetail(+el.dataset.poi); };
-  XA.actions['locate-poi'] = function (el) { var p = state.results[+el.dataset.poi]; if (p && map) { XA.closeModal(); map.setView(gcj(p.lat, p.lng), 18); XA.toast('已定位到 ' + p.name); } };
+  XA.actions['locate-poi'] = function (el) { var p = state.results[+el.dataset.poi]; if (p && map) { XA.closeModal(); map.setView(gcj(p.lat, p.lng), 18); XA.toast('Located at  ' + p.name); } };
   XA.actions['navigate-poi'] = function (el) {
     var p = state.results[+el.dataset.poi]; if (!p) return;
     XA.closeModal();
     XA.setDestination(p.name, { name: p.name, lat: p.lat, lng: p.lng });
     XA.go('route');
-    XA.toast('目的地已设置 · 点击【开始导航】出发');
+    XA.toast('Destination set · tap [Start Navigation] to go');
   };
   XA.actions.recenter = recenter;
   XA.actions['open-guide'] = guide;
   XA.actions['skip-guide'] = endGuide;
   XA.actions['next-guide'] = function () { if (XA.guideStep >= GUIDE_STEPS.length) endGuide(); else { XA.guideStep++; renderGuide(); } };
-  var ROUTE_INFO = { A: ['栗庙路主线', '92', '86%', '12 处', '+3 分钟'], B: ['藏龙支路捷径', '78', '61%', '8 处', '+0 分钟'], C: ['藏龙大道夜市', '64', '43%', '5 处', '-3 分钟'] };
+  var ROUTE_INFO = { A: ['Limiao Rd main line', '92', '86%', '12 spots', '+3  min'], B: ['Canglong Branch shortcut', '78', '61%', '8 spots', '+0  min'], C: ['Canglong Ave. Night Market', '64', '43%', '5 spots', '-3  min'] };
   XA.actions['route-detail'] = function (el) {
     var k = el && el.dataset.route ? el.dataset.route : 'A';
     var info = ROUTE_INFO[k] || ROUTE_INFO.A;
     XA.selectRoute(k);
-    XA.openSheet('<h3>路线 ' + k + ' · ' + info[0] + '</h3><div class="sheet-sub">安全分 ' + info[1] + ' · 路灯 ' + info[2] + ' · 监控 ' + info[3] + ' · 额外耗时 ' + info[4] + '</div>' +
-      '<div class="option-row">' + ic('shield') + '<span><b>安全系数 ' + info[1] + '</b><small>路灯、监控与人流加权计算</small></span></div>' +
-      '<div class="option-row">' + ic('warning') + '<span><b>风险提示</b><small>出发前请再次观察现场环境，路况可能变化</small></span></div>' +
-      '<button class="primary-btn" data-action="start-nav">' + ic('navigation') + '开始导航</button>');
+    XA.openSheet('<h3>Route ' + k + ' · ' + info[0] + '</h3><div class="sheet-sub">Safety score ' + info[1] + ' · lights  ' + info[2] + ' · CCTV ' + info[3] + ' · extra time  ' + info[4] + '</div>' +
+      '<div class="option-row">' + ic('shield') + '<span><b>Safety score ' + info[1] + '</b><small>Weighted from lighting, CCTV & foot traffic</small></span></div>' +
+      '<div class="option-row">' + ic('warning') + '<span><b>Risk notes</b><small>Conditions may change — re-check your surroundings before setting out</small></span></div>' +
+      '<button class="primary-btn" data-action="start-nav">' + ic('navigation') + 'Start Navigation</button>');
   };
   var inputInit = function () {
     var i = XA.$('#homeSearchInput'); if (!i) return;
@@ -407,7 +407,7 @@
     i.addEventListener('input', function () {
       clearTimeout(timer);
       var v = i.value;
-      if (!String(v || '').trim()) { hideSuggest(); return; }   // 清空立即隐藏，不再弹出默认推荐
+      if (!String(v || '').trim()) { hideSuggest(); return; }   // Clear立即隐藏，不再弹出默认推荐
       timer = setTimeout(function () { renderSuggest(v); }, 160); // 输入停顿后再联想，避免触发过早
     });
     i.addEventListener('focus', function () { if (String(i.value || '').trim()) renderSuggest(i.value); });

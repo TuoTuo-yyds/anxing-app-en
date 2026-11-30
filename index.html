@@ -1,23 +1,24 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
-<meta name="description" content="安星 App 高保真交互原型">
+<meta name="description" content="AnXing App — high-fidelity interactive prototype">
 <!-- 避免手机拿到 GitHub Pages 的 CDN 缓存旧页面，保证每次打开都是最新版本 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>安星</title>
+<title>AnXing</title>
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="styles/base.css?v=3.2.26">
-<link rel="stylesheet" href="styles/pages.css?v=3.2.26">
-<link rel="stylesheet" href="styles/pages2.css?v=3.2.26">
-<link rel="stylesheet" href="styles/bottomsheet.css?v=3.2.26">
-<link rel="stylesheet" href="styles/responsive.css?v=3.2.26">
-<link rel="stylesheet" href="vendor/leaflet.css?v=3.2.26">
-<link rel="stylesheet" href="styles/legacy.css?v=3.2.26">
+<link rel="stylesheet" href="styles/base.css?v=4.0.0">
+<link rel="stylesheet" href="styles/pages.css?v=4.0.0">
+<link rel="stylesheet" href="styles/pages2.css?v=4.0.0">
+<link rel="stylesheet" href="styles/bottomsheet.css?v=4.0.0">
+<link rel="stylesheet" href="styles/responsive.css?v=4.0.0">
+<link rel="stylesheet" href="vendor/leaflet.css?v=4.0.0">
+<link rel="stylesheet" href="styles/legacy.css?v=4.0.0">
+<link rel="stylesheet" href="styles/i18n-en.css?v=4.0.0">
 </head>
 <body>
 <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -60,41 +61,41 @@
 
 <div class="stage">
   <div class="stage-copy">
-    <div class="brand-mini"><span class="brand-dot"></span> ANXING <span class="brand-mini-cn">夜行安全系统</span></div>
-    <h1>把每一段夜路，<br>走成有光的路。</h1>
-    <p>真实定位 · 真实地点 · 真实路线。点击底部导航切换页面，中央「求救」可按危险程度选择共享位置或 SOS 报警。</p>
-    <div class="stage-hints"><span><i class="hint-dot mint"></i>安全导航</span><span><i class="hint-dot amber"></i>路线分析</span><span><i class="hint-dot coral"></i>紧急求助</span><span><i class="hint-dot blue"></i>AR 眼镜</span></div>
-    <div class="stage-note">接入高德官方地图服务 · 全中国真实 POI 与 GNSS 实时定位</div>
+    <div class="brand-mini"><span class="brand-dot"></span> ANXING <span class="brand-mini-cn">Night-Walk Safety System</span></div>
+    <h1>Turn every night road<br>into a lit path.</h1>
+    <p>Real GPS · real places · real routes. Switch pages via the bottom tabs; the center SOS picks location sharing or alarm by danger level.</p>
+    <div class="stage-hints"><span><i class="hint-dot mint"></i>Safe Navigation</span><span><i class="hint-dot amber"></i>Route Analysis</span><span><i class="hint-dot coral"></i>Emergency SOS</span><span><i class="hint-dot blue"></i>AR Glasses</span></div>
+    <div class="stage-note">Powered by the AMap official service · real China-wide POI & GNSS live location</div>
   </div>
 
   <div class="phone" id="phone">
     <div class="splash" id="splash">
       <div class="splash-glow"></div>
-      <img class="splash-logo" src="assets/splash-logo.png" alt="安星夜行安全">
-      <div class="splash-brand">ANXING <span>夜行安全系统</span></div>
-      <div class="splash-title">把每一段夜路<br>走成有光的路</div>
+      <img class="splash-logo" src="assets/splash-logo.png" alt="AnXing night safety">
+      <div class="splash-brand">ANXING <span>Night-Walk Safety System</span></div>
+      <div class="splash-title">Turn every night road<br>into a lit path</div>
       <div class="splash-progress"><i></i></div>
-      <div class="splash-status" id="splashStatus">正在连接守护…</div>
+      <div class="splash-status" id="splashStatus">Connecting to guardian…</div>
     </div>
     <!-- 模拟手机状态栏已移除：不再显示写死时间 / 假信号 / 假电量 -->
     <main class="screens" id="screens"></main>
     <nav class="tabbar" id="tabbar">
-      <button class="tab" data-tab="home"><svg class="ico"><use href="#i-navigation"/></svg><span data-i18n="nav">导航</span></button>
-      <button class="tab" data-tab="entertainment"><svg class="ico"><use href="#i-music"/></svg><span data-i18n="entertainment">伴行</span></button>
-      <button class="sos-tab" data-action="help" aria-label="求救 · 选择求助程度"><span>求救</span></button>
-      <button class="tab" data-tab="community"><svg class="ico"><use href="#i-users"/></svg><span data-i18n="community">社区</span></button>
-      <button class="tab" data-tab="profile"><svg class="ico"><use href="#i-user"/></svg><span data-i18n="profile">我的</span></button>
+      <button class="tab" data-tab="home"><svg class="ico"><use href="#i-navigation"/></svg><span data-i18n="nav">Navigate</span></button>
+      <button class="tab" data-tab="entertainment"><svg class="ico"><use href="#i-music"/></svg><span data-i18n="entertainment">Companion</span></button>
+      <button class="sos-tab" data-action="help" aria-label="SOS · choose help level"><span>SOS</span></button>
+      <button class="tab" data-tab="community"><svg class="ico"><use href="#i-users"/></svg><span data-i18n="community">Community</span></button>
+      <button class="tab" data-tab="profile"><svg class="ico"><use href="#i-user"/></svg><span data-i18n="profile">Profile</span></button>
     </nav>
     <div class="modal-layer" id="modalLayer"></div>
     <div class="toast" id="toast"></div>
   </div>
 </div>
 
-<script src="scripts/screens-a.js?v=3.2.26"></script>
-<script src="scripts/screens-b.js?v=3.2.26"></script>
-<script src="scripts/app.js?v=3.2.26"></script>
-<script src="scripts/geo-service.js?v=3.2.26"></script>
-<script src="scripts/geo-fallback.js?v=3.2.26"></script>
+<script src="scripts/screens-a.js?v=4.0.0"></script>
+<script src="scripts/screens-b.js?v=4.0.0"></script>
+<script src="scripts/app.js?v=4.0.0"></script>
+<script src="scripts/geo-service.js?v=4.0.0"></script>
+<script src="scripts/geo-fallback.js?v=4.0.0"></script>
 <script>
 window.XA_DEFER_INIT = true;
 /* 桌面预览真机状态栏留白：网址后加 ?safearea=1 即可看到顶部让开的效果。
@@ -123,10 +124,10 @@ window.ANXING_CONFIG = {
   faceEndpoint: ''
 };
 </script>
-<script src="scripts/handlers.js?v=3.2.26"></script>
-<script src="scripts/bottomsheet.js?v=3.2.26"></script>
-<script src="vendor/leaflet.js?v=3.2.26"></script>
-<script src="scripts/legacy.js?v=3.2.26"></script>
-<script src="scripts/poi-map.js?v=3.2.26"></script>
+<script src="scripts/handlers.js?v=4.0.0"></script>
+<script src="scripts/bottomsheet.js?v=4.0.0"></script>
+<script src="vendor/leaflet.js?v=4.0.0"></script>
+<script src="scripts/legacy.js?v=4.0.0"></script>
+<script src="scripts/poi-map.js?v=4.0.0"></script>
 </body>
 </html>

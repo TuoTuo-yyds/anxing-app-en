@@ -1,0 +1,52 @@
+/* ============================================================
+   AnXing EN — Eight-Principle Layout Adaptation (v4.0)
+   Coverage layer for longer English copy. Load LAST.
+   Principles applied:
+   - Consistency: one heading scale for all five screens
+   - Visibility: minimum 10px for secondary text, no blind truncation
+   - Feedback: buttons wrap instead of clipping mid-word
+   - Fault tolerance: long English words never break layout
+   - Aesthetics: relaxed line-height for multi-line Latin text
+   - Learnability: labels stay readable, ellipsis only on known lists
+   - Efficiency: unchanged tap targets, only type scale adapts
+   - User control: two-line clamp keeps full meaning visible
+   ============================================================ */
+
+/* 1. Consistency & Aesthetics — headings sized for English titles, may wrap to 2 lines */
+.head-title.left h2{font-size:22px;line-height:1.25;letter-spacing:.01em;white-space:normal}
+[data-screen="community"] .head-title.left h2{font-size:22px;letter-spacing:0}
+.screen h2,.screen h1,.sheet h3,.bs-head h3{overflow-wrap:break-word;white-space:normal;line-height:1.3}
+
+/* 2. Visibility — secondary text floor raised from 9px to 10px for Latin readability */
+.head-title small,.section-title small,.cm-section-head small,
+.nav-turn small,.nav-stats small,.route-meta,.option-row small,
+.cm-good>small,.cm-good-price em,.sos-contacts-head small,.guide-mock>small,
+.cm-zone-head small,.bp-verified small,.cm-rail-copy small,.cm-profile-info small,
+.cm-profile-info em,.cm-zone-title small,.cm-zone-tag,.nav-mini-stats small,
+.ar-nav-live,.nav-session.pure-nav .nav-turn small,.nav-session.pure-nav .nav-mini-stats small,
+.profile-divider small,.nav-info-turn small,.nav-info-copy small,.nav-info-sub small,
+.pz-block-head small,.score-ring.sm small,.bs-note b,.leaflet-tooltip.xa-warn-tip,
+.guide-hint-copy small,.ar-nav-actions .primary-btn small{font-size:10px}
+
+/* 3. Fault tolerance — long words never break their container */
+.screen,.sheet,.option-row,.menu-group,.route-card,.playlist-item,
+.poi-item,.cm-good,.reco-copy,.bs-card-b,.guide-hint{overflow-wrap:break-word;min-width:0}
+.option-row b,.option-row span,.menu-group button b,.menu-group button span,
+.bs-card-b b,.bs-card-b small,.reco-copy b,.reco-copy small,.reco-copy em{overflow-wrap:break-word}
+
+/* 4. Feedback & User control — buttons and rows wrap instead of clipping */
+.option-row b,.option-row>span{white-space:normal;line-height:1.4}
+.menu-group button>span[data-i18n]{white-space:normal}
+.menu-group button>small{white-space:normal;line-height:1.45}
+.primary-btn{white-space:normal;line-height:1.3}
+
+/* 5. SOS confirm — English copy is ~2x longer, scale down and allow wrap */
+.sos-confirm .confirm-btn{font-size:17px;letter-spacing:0;white-space:normal;line-height:1.3;padding:0 16px}
+.sos-confirm .confirm-btn small{font-size:10px;line-height:1.4}
+
+/* 6. User control — bottom-sheet list descriptions clamp to 2 lines (full text kept in DOM) */
+.bs-card-b small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bs-card-b b{white-space:normal;overflow-wrap:break-word}
+
+/* 7. Learnability — tab labels keep natural width */
+.tab{letter-spacing:0;white-space:nowrap}

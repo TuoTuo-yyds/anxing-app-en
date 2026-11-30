@@ -39,7 +39,7 @@
   .story-actions{gap:6px}
 }
 @media (max-height:480px) and (orientation:landscape){
-  body::after{content:"请竖屏使用安星，获得完整守护体验";position:fixed;inset:0;z-index:999;background:#05070d;color:var(--mint);font-size:14px;letter-spacing:.08em;display:flex;align-items:center;justify-content:center}
+  body::after{content:"Please use AnXing in portrait for the full guard experience";position:fixed;inset:0;z-index:999;background:#05070d;color:var(--mint);font-size:14px;letter-spacing:.08em;display:flex;align-items:center;justify-content:center}
 }
 @media (min-width:901px) and (max-height:930px){
   .stage{padding:20px 24px;min-height:100vh}

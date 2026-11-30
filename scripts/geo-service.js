@@ -1,16 +1,16 @@
 /* =========================================================
-   安星 · 真实地理服务层 (Amap Web Service)
-   - 官方 Web 服务 API：全中国真实 POI / 地理编码 / 步行路径
+   AnXing · 真实地理服务层 (Amap Web Service)
+   - 官方 Web 服务 API：全中国真实 POI / 地理编码 / Walk路径
    - 浏览器直连（高德返回 ACAO:*），无需后端代理
    - 统一坐标系：对外一律 WGS84，内部自动完成 GCJ02 纠偏
-   - Key 未配置时自动降级到免 Key 的真实 POI 源，绝不返回编造地点
+   - Key 未配置时自动降级到免 Key 的真实 POI 源，绝不返回编造Place
    ========================================================= */
 (function () {
   var A = window.XA = window.XA || {};
   var BASE = 'https://restapi.amap.com/v3';
   var KEY_STORE = 'xa_amap_key';
-  /* 内置的高德 Web 服务 Key：用户打开 APP 即可使用真实地点搜索，无需任何配置。
-     个人开发者免费额度（30 万次/日）。若需更换，可在设置页覆盖（存于本机 localStorage）。 */
+  /* 内置的高德 Web 服务 Key：用户打开 APP 即可使用Real places搜索，无需任何配置。
+     个人开发者免费额度（30 万uses/日）。若需更换，可在Settings页覆盖（存于本机 localStorage）。 */
   var BUILTIN_KEY = 'eba96933596f86a0d79c484b8c168540';
 
   /* ---------------- 坐标系 ---------------- */
@@ -41,7 +41,7 @@
   function gcj02ToWgs84(lng, lat) {
     if (outOfChina(lng, lat)) return [lng, lat];
     var g = wgs84ToGcj02(lng, lat);
-    /* 一次迭代即可收敛到厘米级 */
+    /* 一uses迭代即可收敛到厘米级 */
     var w = [lng-(g[0]-lng), lat-(g[1]-lat)];
     g = wgs84ToGcj02(w[0], w[1]);
     return [w[0]-(g[0]-lng), w[1]-(g[1]-lat)];
@@ -82,7 +82,7 @@
       return r.json();
     }).then(function (d) {
       if (d.status !== '1' && d.status !== 1) {
-        var err = new Error(d.info || '地图服务返回错误');
+        var err = new Error(d.info || 'Map service error');
         err.code = d.infocode; throw err;
       }
       return d;
@@ -105,11 +105,11 @@
   function normalize(raw, origin) {
     var loc = splitLoc(raw.location);
     if (!loc) return null;
-    var name = raw.name || raw.address || '未命名地点';
+    var name = raw.name || raw.address || 'Unnamed place';
     var addr = [raw.cityname, raw.adname, raw.address].filter(Boolean).join(' · ') || raw.pname || '';
     return {
       name: name, address: addr,
-      category: raw.typecode ? (raw.type || '地点') : (raw.type || '地点'),
+      category: raw.typecode ? (raw.type || 'Place') : (raw.type || 'Place'),
       lat: loc.lat, lng: loc.lng, gcjLat: loc.gcjLat, gcjLng: loc.gcjLng,
       adcode: raw.adcode || '', city: raw.cityname || raw.city || '',
       uid: raw.id || '', tel: raw.tel || '',
@@ -119,7 +119,7 @@
   }
 
   /* ---------------- 搜索 ---------------- */
-  /* 关键词搜索：全国范围，支持地铁站/店铺/小区/景点等任何真实地点 */
+  /* 关键词搜索：全国范围，支持Metro站/店铺/小区/景点 etc.任何Real places */
   function search(keyword, opt) {
     opt = opt || {};
     if (!hasKey()) return Promise.reject(new Error('NO_KEY'));
@@ -127,7 +127,7 @@
     if (opt.city) p.city = opt.city;                       // 城市限定（可选，留空＝全国）
     if (opt.origin) {
       var g = wgs84ToGcj02(opt.origin.lng, opt.origin.lat);
-      p.location = g[0].toFixed(6)+','+g[1].toFixed(6);   // 结果按距离排序
+      p.location = g[0].toFixed(6)+','+g[1].toFixed(6);   // 结果按距离Sort
       p.sortrule = 'distance';
     }
     return http('place/text', p).then(function (d) {
@@ -148,7 +148,7 @@
       return (d.pois||[]).map(function (x) { return normalize(x, origin); }).filter(Boolean);
     });
   }
-  /* 输入联想：边输边提示真实地点 */
+  /* 输入联想：边输边提示Real places */
   function suggest(keyword, opt) {
     opt = opt || {};
     if (!hasKey()) return Promise.reject(new Error('NO_KEY'));
@@ -194,7 +194,7 @@
                  adcode: ac.adcode || '', demo:false };
       });
   }
-  /* 步行路径规划：真实道路折线 */
+  /* Walk路径规划：真实道路折线 */
   function walking(origin, dest) {
     if (!hasKey()) return Promise.reject(new Error('NO_KEY'));
     var o = wgs84ToGcj02(origin.lng, origin.lat), t = wgs84ToGcj02(dest.lng, dest.lat);
@@ -227,34 +227,34 @@
     });
   }
 
-  /* ---------------- 多条真实步行备选路线 ----------------
-     高德步行 API 只返回 1 条路径，无法提供"第二条、第三条真实路线"。
-     这里用 OSM 步行路网服务（foot profile）取 2 条沿真实道路的备选路线，
-     与高德主路线组成 3 个真实选择；每条都带真实转向步骤。
-     返回坐标统一 WGS84，格式为 [lat, lng]，与主路线一致。 */
+  /* ---------------- 多saved真实Walk备选Route ----------------
+     高德Walk API 只返回 1 saved路径，无法提供"第二saved、第三saved真实Route"。
+     这里用 OSM Walk路网服务（foot profile）取 2 savedAlong真实道路的备选Route，
+     与高德主Route组成 3 个真实选择；每saved都带真实转向步骤。
+     返回坐标统一 WGS84，格式为 [lat, lng]，与主Route一致。 */
   var OSRM_FOOT = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/';
   function actionText(s) {
     var mod = ((s && s.maneuver) || {}).modifier || '';
-    if (mod.indexOf('left') >= 0) return '左转';
-    if (mod.indexOf('right') >= 0) return '右转';
-    return '直行';
+    if (mod.indexOf('left') >= 0) return 'Turn left';
+    if (mod.indexOf('right') >= 0) return 'Turn right';
+    return 'Go straight';
   }
   function roadOf(s) {
     var n = s && s.name;
     if (Array.isArray(n)) n = n.filter(Boolean).join('');
-    return String(n == null ? '' : n).trim() || '当前道路';
+    return String(n == null ? '' : n).trim() || 'Current road';
   }
   function turnText(s) {
     var mv = (s && s.maneuver) || {}, type = mv.type || '', mod = mv.modifier || '';
     var road = roadOf(s);
-    var unnamed = road === '当前道路';
-    var dir = mod.indexOf('left') >= 0 ? '左转' : mod.indexOf('right') >= 0 ? '右转' : '';
-    if (type === 'depart') return unnamed ? '从当前位置出发 · 沿步行道前行' : '从当前位置出发 · 沿' + road + '步行';
-    if (type === 'arrive') return '到达目的地附近';
-    if (type === 'new name') return unnamed ? '继续沿当前步行道前行' : '继续沿' + road + '前行';
-    /* 无名路段不要说「进入当前道路」，直接说转向动作 */
-    if (dir) return unnamed ? dir + '继续前行' : dir + '进入' + road;
-    return unnamed ? '沿当前步行道直行' : '沿' + road + '前行';
+    var unnamed = road === 'Current road';
+    var dir = mod.indexOf('left') >= 0 ? 'Turn left' : mod.indexOf('right') >= 0 ? 'Turn right' : '';
+    if (type === 'depart') return unnamed ? 'From your location, along the walkway' : 'From your location, along ' + road + 'Walk';
+    if (type === 'arrive') return 'Arriving near destination';
+    if (type === 'new name') return unnamed ? 'Keep along the current walkway' : 'Keep along ' + road + 'Go straight';
+    /* 无名路段不要说「Enter Current road」，直接说转向动作 */
+    if (dir) return unnamed ? dir + 'Keep going' : dir + 'Enter ' + road;
+    return unnamed ? 'Straight along the current walkway' : 'Along' + road + 'Go straight';
   }
   function parseRoute(rt) {
     var coords = ((rt.geometry && rt.geometry.coordinates) || []).map(function (c) { return [c[1], c[0]]; });
@@ -283,8 +283,8 @@
                dest.lng.toFixed(6) + ',' + dest.lat.toFixed(6);
     return fetchOSRM(pair, '&alternatives=true').then(function (list) {
       if (list.length >= 2) return list;
-      /* 少数起终点只返回 1 条备选：用连线侧方的途经点强制生成另一条真实绕行路线
-         （仍沿真实道路，OSRM 会自动吸附到最近路网，不会画出凭空直线）。 */
+      /* 少数起终点只返回 1 saved备选：用连线侧方的途经点强制生成另一saved真实绕行Route
+         （仍Along真实道路，OSRM 会自动吸附到最近路网，不会画出凭空直线）。 */
       var mLat = (origin.lat + dest.lat) / 2, mLng = (origin.lng + dest.lng) / 2;
       var dLat = dest.lat - origin.lat, dLng = dest.lng - origin.lng;
       var len = Math.sqrt(dLat*dLat + dLng*dLng) || 0.001;

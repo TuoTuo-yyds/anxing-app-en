@@ -16,12 +16,12 @@
 
   function buildContent() {
     var cards = [
-      ['放松视频', '庇护所建造 · 雨林', 'music', 'cv-amber', 'video'],
-      ['深夜食堂', '治愈吃播 · 热汤面', 'play', 'cv-rose', 'video'],
-      ['雨夜白噪音', '街声与伞面细雨', 'music', 'cv-blue', 'radio'],
-      ['解压时刻', 'AI Cols 爽剧精选', 'play', 'cv-violet', 'video'],
-      ['伴行歌单', '果宝特攻DJ · Hit the Road, Jack', 'music', 'cv-mint', 'radio'],
-      ['枕边有声书', '夜行便利店 · 第 1 章', 'play', 'cv-slate', 'book']
+      ['Relax Videos', 'Shelter Building · Rainforest', 'music', 'cv-amber', 'video'],
+      ['Late-Night Kitchen', 'Soothing mukbang · Hot noodle soup', 'play', 'cv-rose', 'video'],
+      ['Rainy Night White Noise', 'Street sounds & soft umbrella rain', 'music', 'cv-blue', 'radio'],
+      ['Chill Moments', 'AI picks · binge-worthy shows', 'play', 'cv-violet', 'video'],
+      ['Companion Playlist', 'GG Bond DJ · Hit the Road, Jack', 'music', 'cv-mint', 'radio'],
+      ['Bedtime Audiobooks', 'Night Convenience Store · Ch. 1', 'play', 'cv-slate', 'book']
     ];
     var grid = cards.map(function (c) {
       return '<button class="bs-card" data-bs-play data-bs-cat="' + c[4] + '">' +
@@ -31,25 +31,25 @@
 
     return '<div class="bs-layer" id="bsLayer">' +
       '<div class="bs-backdrop" data-bs-backdrop></div>' +
-      '<div class="bs-sheet" id="bsSheet" role="dialog" aria-modal="true" aria-label="沉浸伴行面板">' +
+      '<div class="bs-sheet" id="bsSheet" role="dialog" aria-modal="true" aria-label="Immersive companion panel">' +
         '<div class="bs-grab" id="bsGrab">' +
           '<div class="bs-handle"></div>' +
           '<div class="bs-head"><span class="bs-head-ico">' + ico('music') + '</span>' +
-            '<span class="bs-head-txt"><b>沉浸伴行</b><small>上拉展开 · 下滑收起 · 内容独立滚动</small></span></div>' +
-          '<button class="bs-close" data-bs-close aria-label="关闭沉浸伴行">' + ico('close') + '</button>' +
-          '<span class="bs-grab-hint">' + ico('chevron') + ' 上拉</span>' +
+            '<span class="bs-head-txt"><b>Immersive Companion</b><small>Swipe up to expand · down to collapse · content scrolls independently</small></span></div>' +
+          '<button class="bs-close" data-bs-close aria-label="Close immersive companion">' + ico('close') + '</button>' +
+          '<span class="bs-grab-hint">' + ico('chevron') + ' Pull up</span>' +
         '</div>' +
         '<div class="bs-scroll" id="bsScroll">' +
           '<div class="bs-tabs">' +
-            '<button class="bs-tab active" data-bs-tab="all">为你推荐</button>' +
-            '<button class="bs-tab" data-bs-tab="video">放松视频</button>' +
-            '<button class="bs-tab" data-bs-tab="radio">音乐电台</button>' +
-            '<button class="bs-tab" data-bs-tab="book">听书</button>' +
+            '<button class="bs-tab active" data-bs-tab="all">For You</button>' +
+            '<button class="bs-tab" data-bs-tab="video">Relax Videos</button>' +
+            '<button class="bs-tab" data-bs-tab="radio">Music Radio</button>' +
+            '<button class="bs-tab" data-bs-tab="book">Audiobooks</button>' +
           '</div>' +
-          '<div class="bs-note">' + ico('shield') + '<span>听歌看剧时，底部 SOS 始终悬浮可求救</span><b>LIVE</b></div>' +
-          '<div class="bs-sec"><b>今夜精选</b><small>下滑内容 · 到顶后下拉可收起</small></div>' +
+          '<div class="bs-note">' + ico('shield') + '<span>While music or video plays, the bottom SOS stays afloat for help</span><b>LIVE</b></div>' +
+          '<div class="bs-sec"><b>Tonight\'s Picks</b><small>Scroll content · pull down at top to collapse</small></div>' +
           '<div class="bs-grid">' + grid + '</div>' +
-          '<div class="bs-sec"><b>继续收听</b><small>AUTO PLAY</small></div>' +
+          '<div class="bs-sec"><b>Keep Listening</b><small>AUTO PLAY</small></div>' +
           '<div class="bs-grid">' + grid + '</div>' +
         '</div>' +
       '</div></div>';
@@ -184,13 +184,13 @@
           var cat = t.dataset.bsTab || 'all';
           XA.$$('.bs-card').forEach(function (c) { c.hidden = cat !== 'all' && c.dataset.bsCat !== cat; });
           scrollEl.scrollTop = 0;
-          XA.toast('已切换 · ' + t.textContent);
+          XA.toast('Switched · ' + t.textContent);
         });
       });
       XA.$$('[data-bs-play]').forEach(function (c) {
         c.addEventListener('click', function (e) {
           e.stopPropagation();
-          XA.toast('正在播放 · ' + c.querySelector('b').textContent + '（演示）');
+          XA.toast('Now playing · ' + c.querySelector('b').textContent + ' (demo)');
         });
       });
       document.addEventListener('keydown', function (e) {

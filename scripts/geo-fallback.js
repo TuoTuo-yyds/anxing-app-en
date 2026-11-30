@@ -1,6 +1,6 @@
 /* =========================================================
-   安星 · 免 Key 真实地理源（百度地图网页版公开检索，JSONP）
-   未配置高德 Key 时仍能搜到全中国真实 POI（地铁站/店铺/小区/景点…）。
+   AnXing · 免 Key 真实地理源（百度地图网页版公开检索，JSONP）
+   未配置高德 Key 时仍能搜到全中国真实 POI（Metro站/店铺/小区/景点…）。
    坐标由墨卡托值 + 全国地标标定换算为 WGS84，精度约数百米（原型演示级），
    结果标注 approx:true，不冒充米级精度；配置 Key 后自动切换为高德官方米级数据。
    ========================================================= */
@@ -8,10 +8,10 @@
   var A = window.XA = window.XA || {};
   var SU = 'https://map.baidu.com/su';
   var QS = 'https://map.baidu.com/';
-  var CITY = { '北京':131,'上海':289,'广州':257,'深圳':340,'成都':75,'天津':332,'武汉':218,
-               '杭州':179,'南京':315,'重庆':132,'西安':233,'苏州':224,'郑州':268,'长沙':158,
-               '青岛':236,'沈阳':58,'大连':67,'厦门':194,'昆明':104,'合肥':127,'济南':288,
-               '福州':300,'南昌':163,'贵阳':146,'南宁':261,'石家庄':150,'哈尔滨':49 };
+  var CITY = { 'Beijing':131,'Shanghai':289,'Guangzhou':257,'Shenzhen':340,'Chengdu':75,'Tianjin':332,'Wuhan':218,
+               'Hangzhou':179,'Nanjing':315,'Chongqing':132,'Xi an':233,'Suzhou':224,'Zhengzhou':268,'Changsha':158,
+               'Qingdao':236,'Shenyang':58,'Dalian':67,'Xiamen':194,'Kunming':104,'Hefei':127,'Jinan':288,
+               'Fuzhou':300,'Nanchang':163,'Guiyang':146,'Nanning':261,'Shijiazhuang':150,'Harbin':49 };
 
   /* 百度接口用 callback 参数支持 JSONP，可绕过 CORS */
   function jsonp(url) {
@@ -57,7 +57,7 @@
         if (f.length<4 || !f[3]) return;
         out.push({ name:f[3], address:[f[0],f[1]].filter(Boolean).join(' · '),
                    city:f[0]||'', district:f[1]||'', uid:f[5]||'',
-                   q:f[3], label:f[3], sub:[f[1],f[0]].filter(Boolean).join(' · ')||'真实地点',
+                   q:f[3], label:f[3], sub:[f[1],f[0]].filter(Boolean).join(' · ')||'Real places',
                    demo:false, approx:true, source:'baidu', noCoord:true });
       });
       return out.slice(0,10);
@@ -75,7 +75,7 @@
         var mx=(it.x||it.diPointX||0)/100, my=(it.y||it.diPointY||0)/100;
         if (!mx || !my) return null;
         var w = mercToWgs(mx,my);
-        return { name: it.name||q, address: it.addr||it.area_name||'', category: it.std_tag||'真实地点',
+        return { name: it.name||q, address: it.addr||it.area_name||'', category: it.std_tag||'Real places',
                  lat:w.lat, lng:w.lng, dist: origin?haversine(origin.lat,origin.lng,w.lat,w.lng):0,
                  uid: it.uid||'', demo:false, approx:true, source:'baidu' };
       }).filter(Boolean);
@@ -83,7 +83,7 @@
       return list;
     }).catch(function(){ return []; });
   }
-  /* 单条联想项补全坐标：用名称再检索一次 */
+  /* 单saved联想项补全坐标：用名称再检索一uses */
   function resolve(item, origin) {
     if (!item) return Promise.resolve(null);
     if (item.lat) return Promise.resolve(item);
