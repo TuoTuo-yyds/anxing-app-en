@@ -357,6 +357,46 @@ XA.hold = function (el, ms, done) {
   el.addEventListener('pointercancel', up);
 };
 
+/* SOS siren: starts looping when the countdown ends and the alarm officially
+   fires (fireAlarm); stops when the alarm is cancelled (cancelAlarm).
+   Independent Audio instance + loop — never touches the companion player.
+   assets/audio/siren.wav is a phase-seamless synthesized siren
+   (600–1300Hz sweep). primeSiren silently unlocks the audio element inside
+   the "Confirm help" user gesture — iOS/Android block play() outside a
+   gesture, so unlocking upfront lets the auto-fire path actually sound.
+   The "Send help now" path is already inside a gesture. */
+XA._siren = null;
+XA._sirenEl = function () {
+  if (!XA._siren) {
+    XA._siren = new Audio('assets/audio/siren.wav');
+    XA._siren.loop = true;
+    XA._siren.preload = 'auto';
+  }
+  return XA._siren;
+};
+XA.primeSiren = function () {
+  try {
+    var s = XA._sirenEl();
+    s.muted = true;
+    var p = s.play();
+    if (p && p.then) p.then(function () {
+      s.pause(); s.currentTime = 0; s.muted = false;
+    }).catch(function () { s.muted = false; });
+  } catch (e) { if (XA._siren) XA._siren.muted = false; }
+};
+XA.startSiren = function () {
+  try {
+    var s = XA._sirenEl();
+    s.muted = false;
+    s.currentTime = 0;
+    var p = s.play();
+    if (p && p.catch) p.catch(function () {});
+  } catch (e) {}
+};
+XA.stopSiren = function () {
+  try { if (XA._siren) { XA._siren.pause(); XA._siren.currentTime = 0; } } catch (e) {}
+};
+
 XA.showSosConfirm = function () {
   // 幂 etc.：先清理任何遗留的确认层，保证每uses都能再uses打开
   var stale = XA.$('#phone .sos-confirm');
@@ -391,6 +431,7 @@ XA.showSosConfirm = function () {
   var settled = false;
   function cleanup() {
     settled = true;
+    XA.stopSiren();
     if (XA._sosTimer) clearTimeout(XA._sosTimer);
     if (XA._sosTick) clearInterval(XA._sosTick);
     box.classList.remove('open');
@@ -424,6 +465,7 @@ XA.showSosConfirm = function () {
   box.querySelector('#sosConfirmBtn').addEventListener('click', function (e) {
     e.stopPropagation();
     if (settled) return;
+    XA.primeSiren();   /* silent during countdown; unlocks audio inside the gesture so auto-fire can sound */
     box.innerHTML =
       '<button class="sos-cancel-x" data-sos-cancel aria-label="Cancel SOS">×</button>' +
       '<p class="sos-confirm-label">Emergency SOS confirm</p>' +
@@ -510,6 +552,7 @@ XA.renderSosContacts = function (pos) {
 XA.fireAlarm = function () {
   XA.alarm = true;
   XA._smsResult = null;
+  XA.startSiren();   /* countdown ended, alarm officially firing: siren loops until cancelled */
   var isDemo = !!(XA.settings && XA.settings.sosDemo);
   var nav = XA.$('.nav-session');
   if (nav) nav.remove();
@@ -589,6 +632,7 @@ XA.fireAlarm = function () {
 
 XA.cancelAlarm = function () {
   XA.alarm = false;
+  XA.stopSiren();   /* alarm cancelled: siren stops */
   var badge = XA.$('#phone .sos-demo-badge'); if (badge) badge.remove();
   XA.timers.forEach(clearTimeout);
   XA.timers.forEach(clearInterval);

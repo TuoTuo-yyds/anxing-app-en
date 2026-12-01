@@ -357,6 +357,45 @@ XA.hold = function (el, ms, done) {
   el.addEventListener('pointercancel', up);
 };
 
+/* SOS 报警警笛：倒计时结束、真正触发报警（fireAlarm）时循环鸣响；
+   取消报警（cancelAlarm）或重新开始新报警时停止。
+   独立 Audio 实例 + loop，不干扰伴行播放器；assets/audio/siren.wav 为
+   相位无缝循环的合成警笛（600–1300Hz 扫频）。
+   primeSiren 在点「确认求助」的用户手势内静音解锁音频元素——
+   iOS/Android 对非手势调用 play() 有限制，先解锁才能在倒计时
+   结束的自动触发路径中出声；「立即发出求助」路径本身就在手势内。 */
+XA._siren = null;
+XA._sirenEl = function () {
+  if (!XA._siren) {
+    XA._siren = new Audio('assets/audio/siren.wav');
+    XA._siren.loop = true;
+    XA._siren.preload = 'auto';
+  }
+  return XA._siren;
+};
+XA.primeSiren = function () {
+  try {
+    var s = XA._sirenEl();
+    s.muted = true;
+    var p = s.play();
+    if (p && p.then) p.then(function () {
+      s.pause(); s.currentTime = 0; s.muted = false;
+    }).catch(function () { s.muted = false; });
+  } catch (e) { if (XA._siren) XA._siren.muted = false; }
+};
+XA.startSiren = function () {
+  try {
+    var s = XA._sirenEl();
+    s.muted = false;
+    s.currentTime = 0;
+    var p = s.play();
+    if (p && p.catch) p.catch(function () {});
+  } catch (e) {}
+};
+XA.stopSiren = function () {
+  try { if (XA._siren) { XA._siren.pause(); XA._siren.currentTime = 0; } } catch (e) {}
+};
+
 XA.showSosConfirm = function () {
   // 幂等：先清理任何遗留的确认层，保证每次都能再次打开
   var stale = XA.$('#phone .sos-confirm');
@@ -391,6 +430,7 @@ XA.showSosConfirm = function () {
   var settled = false;
   function cleanup() {
     settled = true;
+    XA.stopSiren();
     if (XA._sosTimer) clearTimeout(XA._sosTimer);
     if (XA._sosTick) clearInterval(XA._sosTick);
     box.classList.remove('open');
@@ -424,6 +464,7 @@ XA.showSosConfirm = function () {
   box.querySelector('#sosConfirmBtn').addEventListener('click', function (e) {
     e.stopPropagation();
     if (settled) return;
+    XA.primeSiren();   /* 倒计时期间不出声，仅在用户手势内解锁音频，保证倒计时结束自动报警时能鸣响 */
     box.innerHTML =
       '<button class="sos-cancel-x" data-sos-cancel aria-label="取消求助">×</button>' +
       '<p class="sos-confirm-label">紧急求助确认</p>' +
@@ -510,6 +551,7 @@ XA.renderSosContacts = function (pos) {
 XA.fireAlarm = function () {
   XA.alarm = true;
   XA._smsResult = null;
+  XA.startSiren();   /* 倒计时结束、正式报警：警笛循环鸣响，取消报警时停止 */
   var isDemo = !!(XA.settings && XA.settings.sosDemo);
   var nav = XA.$('.nav-session');
   if (nav) nav.remove();
@@ -589,6 +631,7 @@ XA.fireAlarm = function () {
 
 XA.cancelAlarm = function () {
   XA.alarm = false;
+  XA.stopSiren();   /* 报警取消，警笛停止 */
   var badge = XA.$('#phone .sos-demo-badge'); if (badge) badge.remove();
   XA.timers.forEach(clearTimeout);
   XA.timers.forEach(clearInterval);
